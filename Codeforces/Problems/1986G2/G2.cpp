@@ -110,20 +110,51 @@ const bool MULTI_TEST = true;
 //Starts here
 
 int n;
-int a[N];
+int p[N];
+int a[N], b[N];
+vector<int> divisors[N];
+vector<int> list_bi[N];
+vector<int> list_aj[N];
+int count_bj[N];
 
 void solve(){
     cin >> n;
+
     for (int i=1; i<=n; i++){
-        cin  >> a[i];
+        list_aj[i].clear();
+        list_bi[i].clear();
     }
-    int ans = 0;
+
     for (int i=1; i<=n; i++){
-        for (int j=i+1; i*j<=n; j++){
-            if ((a[i]*a[j])%(i*j) == 0) ++ans;
+        cin  >> p[i]; int gcd = __gcd(p[i],i);
+        a[i] = p[i]/gcd; b[i] = i/gcd;
+        list_bi[b[i]].push_back(a[i]);
+        list_aj[a[i]].push_back(b[i]);
+    }
+
+    int ans = 0;
+
+    for (int bi=1; bi<=n; bi++) {
+        for (int aj=bi; aj<=n; aj+=bi) {
+            for (auto bj:list_aj[aj]) {
+                count_bj[bj]++;
+            }
+        }
+
+        for (auto ai:list_bi[bi]) {
+            for (auto d:divisors[ai]) {
+                ans += count_bj[d];
+            }
+            if (ai%bi == 0) --ans;
+        }
+
+        for (int aj=bi; aj<=n; aj+=bi) {
+            for (auto bj:list_aj[aj]) {
+                count_bj[bj]--;
+            }
         }
     }
-    cout << ans << endl;
+    cout << ans/2 << endl;
 }
 
 /* Cat memes */
@@ -133,6 +164,12 @@ signed main(){
 
     int test_count = 1;
     
+    for (int i=1; i<N; i++){
+        for (int j=i; j<N; j+=i) {
+            divisors[j].push_back(i);
+        }
+    }
+
     if (MULTI_TEST) cin >> test_count;
     while (test_count--){ solve(); }
 
